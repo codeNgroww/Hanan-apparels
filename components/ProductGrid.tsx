@@ -1,19 +1,20 @@
 import Image from "next/image";
 import { WhatsAppIcon } from "@/components/WhatsApp";
 import { products, type Product } from "@/lib/products";
-import { waLink } from "@/lib/whatsapp";
+import { SITE_URL, waLink } from "@/lib/whatsapp";
 
 function ProductCard({ product }: { product: Product }) {
   const label = product.category === "kaftan" ? "Kaftan" : "Fabric";
-  const href = waLink(
-    `Hello Hanan Apparels! I'd like to buy "${product.name}" (${label}). Please share the price and availability.`,
-  );
+  const image = `/img/${product.image}.jpg`;
+  const message = `Hello Hanan Apparels! I'd like to buy "${product.name}" (${label}). Please share the price and availability.`;
+  // Without a public address the photo link would be unreachable, so leave it out.
+  const href = waLink(SITE_URL ? `${message}\n\n${SITE_URL}${image}` : message);
 
   return (
     <a className="card" href={href} target="_blank" rel="noopener" aria-label={`Buy ${product.name} on WhatsApp`}>
       <div className="ph">
         <Image
-          src={`/img/${product.image}.jpg`}
+          src={image}
           alt={product.name}
           fill
           sizes="(max-width: 420px) 100vw, (max-width: 900px) 50vw, 300px"
