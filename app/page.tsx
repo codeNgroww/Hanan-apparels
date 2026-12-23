@@ -4,6 +4,13 @@ import { Header } from "@/components/Header";
 import { ProductGrid } from "@/components/ProductGrid";
 import { WhatsAppLink, WhatsAppSprite } from "@/components/WhatsApp";
 
+// Hero photos, used with the brands' permission. The middle one stands tallest.
+const heroLooks = [
+  { image: "hero-1", alt: "Model in a crimson embroidered floral kaftan" },
+  { image: "hero-3", alt: "Model in a wine floral kaftan against a terracotta wall" },
+  { image: "hero-2", alt: "Model in a blue and rust printed kaftan on a garden path" },
+];
+
 export default function Home() {
   return (
     <>
@@ -24,17 +31,19 @@ export default function Home() {
                 <a href="#kaftans" className="btn">Shop the collection</a>
                 <WhatsAppLink className="btn light wa-general">Order on WhatsApp</WhatsAppLink>
               </div>
-              <div className="ribbon">✦ KAFTANS ✦ FABRICS ✦ MATCHING SETS ✦ KAFTANS</div>
             </div>
-            <div className="hero-img">
-              <Image
-                src="/img/hero.jpg"
-                alt="Woman wearing a plum floral printed kaftan"
-                fill
-                priority
-                sizes="(max-width: 900px) 100vw, 600px"
-              />
-              <span className="chip">New · Plum Blossom Kaftan</span>
+            <div className="hero-looks">
+              {heroLooks.map((look) => (
+                <div key={look.image} className="look">
+                  <Image
+                    src={`/img/${look.image}.jpg`}
+                    alt={look.alt}
+                    fill
+                    priority
+                    sizes="(max-width: 900px) 33vw, 260px"
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </div>
