@@ -206,13 +206,13 @@ function Cloth({
 
   const step = (t: number, dt: number) => {
     const p = progress.get();
-    const unfold = smooth(0.04, 0.58, p);
+    const unfold = smooth(0.12, 0.5, p);
     energy.current = Math.min(1.6, energy.current * Math.exp(-dt * 2.2) + Math.abs(p - last.current) * 30);
     last.current = p;
     const tp = pointer.current ?? { x: 0, y: 0 };
     ptr.current.x += (tp.x - ptr.current.x) * 0.06;
     ptr.current.y += (tp.y - ptr.current.y) * 0.06;
-    const fade = 1 - smooth(0.9, 1, p);
+    const fade = 1 - smooth(0.86, 1, p);
     const u = cloth.current?.uniforms;
     if (u) {
       u.uTime.value = t;
@@ -243,7 +243,7 @@ function Cloth({
   useFrame((s, dt) => step(s.clock.elapsedTime, Math.min(dt, 0.05)));
 
   return (
-    <group position={[wide ? vp.width * 0.17 : 0, wide ? 0 : -0.1, 0]} scale={wide ? 0.85 : 0.72}>
+    <group position={[wide ? vp.width * 0.17 : 0, wide ? 0 : -0.1, 0]} scale={wide ? 0.85 : 0.6}>
       <mesh position={[0, 0, -0.9]}>
         <planeGeometry args={[10, 7]} />
         <shaderMaterial ref={shadow} transparent depthWrite={false} vertexShader={shadowVert} fragmentShader={shadowFrag} uniforms={shadowUniforms} />

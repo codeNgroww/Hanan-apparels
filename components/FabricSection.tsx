@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
@@ -12,12 +12,13 @@ const steps = [
   { k: "Drape", t: "Made to flow", d: "Feel the fall of the cloth, then stitch it just the way you like." },
 ];
 
+/** A normal, un-pinned section: the page scrolls freely while the cloth opens out as the section passes. */
 export function FabricSection() {
   const ref = useRef<HTMLElement>(null);
   const reduce = !!useReducedMotion();
   const [active, setActive] = useState(false);
   const [ready, setReady] = useState(false); // load three.js only when the section is near
-  const { scrollYProgress: local } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
 
   useEffect(() => {
     const el = ref.current;
@@ -34,54 +35,32 @@ export function FabricSection() {
 
   return (
     <section id="fabric" ref={ref} className="fabric" aria-labelledby="fabric-title">
-      <div className="fabric-stick">
-        <div className="fabric-canvas">
-          {ready && <FabricScene progress={local} active={active} reduceMotion={reduce} />}
+      <div className="fabric-canvas">
+        {ready && <FabricScene progress={scrollYProgress} active={active} reduceMotion={reduce} />}
+      </div>
+      <div className="fabric-copy">
+        <p className="eyebrow">The Fabric</p>
+        <h2 id="fabric-title" className="display md">
+          Feel it <em>move.</em>
+        </h2>
+        <div className="fabric-steps">
+          {steps.map((s, i) => (
+            <motion.div
+              key={s.k}
+              className="step"
+              initial={reduce ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: i * 0.12 }}
+            >
+              <span>0{i + 1} · {s.k}</span>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+            </motion.div>
+          ))}
         </div>
-        <div className="fabric-copy">
-          <p className="eyebrow">The Fabric</p>
-          <h2 id="fabric-title" className="display md">
-            Feel it <em>move.</em>
-          </h2>
-          <div className="fabric-steps">
-            {steps.map((s, i) => (
-              <Step key={s.k} i={i} progress={local} reduce={reduce} {...s} />
-            ))}
-          </div>
-          <p className="hint">Move your cursor across the cloth</p>
-        </div>
+        <p className="hint">Move your cursor across the cloth</p>
       </div>
     </section>
-  );
-}
-
-function Step({
-  i,
-  progress,
-  reduce,
-  k,
-  t,
-  d,
-}: {
-  i: number;
-  progress: ReturnType<typeof useScroll>["scrollYProgress"];
-  reduce: boolean;
-  k: string;
-  t: string;
-  d: string;
-}) {
-  const a = i / 3;
-  const b = (i + 1) / 3;
-  const c = (n: number) => Math.min(1, Math.max(0, n));
-  // First step starts visible and the last stays, so the edges are pinned to 0 and 1.
-  const input = i === 0 ? [0, b - 0.08, b + 0.02, 1] : i === 2 ? [0, a - 0.05, a + 0.08, 1] : [0, a - 0.05, a + 0.08, b - 0.08, b + 0.02, 1].map(c);
-  const output = i === 0 ? [1, 1, 0, 0] : i === 2 ? [0, 0, 1, 1] : [0, 0, 1, 1, 0, 0];
-  const opacity = useTransform(progress, input, output);
-  return (
-    <motion.div className="step" style={reduce ? undefined : { opacity }}>
-      <span>0{i + 1} · {k}</span>
-      <h3>{t}</h3>
-      <p>{d}</p>
-    </motion.div>
   );
 }
